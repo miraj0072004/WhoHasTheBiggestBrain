@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Full Screen Flash with Ruffle</title>
+    <script src="../ruffle-nightly-2025_08_23-web-selfhosted/ruffle.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 1000px;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(10px);
+            margin-top: 20px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+        
+        .description {
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+            line-height: 1.6;
+            text-align: center;
+        }
+        
+        .flash-container {
+            position: relative;
+            width: 100%;
+            margin: 20px 0;
+            display: flex;
+            justify-content: center;
+        }
+        
+        #flash-content {
+            width: 800px;
+            height: 600px;
+            border: 3px solid #ffcc00;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        button {
+            background: linear-gradient(to bottom, #ffcc00, #ff9900);
+            color: #1a1a1a;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 50px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.4);
+            background: linear-gradient(to bottom, #ffd733, #ffad33);
+        }
+        
+        button:active {
+            transform: translateY(1px);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .instructions {
+            background: rgba(0, 0, 0, 0.4);
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+        
+        .instructions h2 {
+            margin-bottom: 10px;
+            color: #ffcc00;
+        }
+        
+        .instructions ul {
+            margin-left: 20px;
+            line-height: 1.6;
+        }
+        
+        .instructions li {
+            margin-bottom: 8px;
+        }
+        
+        footer {
+            margin-top: 30px;
+            text-align: center;
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.7);
+        }
+        
+        /* Full screen styles */
+        .fullscreen #flash-content {
+            width: 100%;
+            height: 100vh;
+            border: none;
+            border-radius: 0;
+        }
+        
+        .fullscreen .controls {
+            position: fixed;
+            bottom: 20px;
+            left: 0;
+            width: 100%;
+            z-index: 100;
+        }
+        
+        /* Responsive design */
+        @media (max-width: 860px) {
+            #flash-content {
+                width: 100%;
+                height: 480px;
+            }
+        }
+        
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 2rem;
+            }
+            
+            #flash-content {
+                height: 360px;
+            }
+            
+            button {
+                padding: 10px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Brain Game Flash Experience</h1>
+            <p class="description">Play this classic Flash game in full screen mode using the Ruffle emulator</p>
+        </header>
+        
+        <div class="flash-container">
+            <div id="flash-content">
+                <object type="application/x-shockwave-flash" data="brain_game_2_6_7_fixed_083909.swf" width="100%" height="100%">
+                    <param name="movie" value="brain_game_2_6_7_fixed_083909.swf">
+                    <p>Your browser does not support Flash content. Ruffle should handle this content.</p>
+                </object>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <button id="fullscreen-btn">Enter Full Screen</button>
+            
+        </div>
+        
+        <div class="instructions">
+            <h2>How to Use Full Screen</h2>
+            <ul>
+                <li>Click "Enter Full Screen" to make the entire player full screen (recommended)</li>
+                <li>Click "Ruffle Full Screen" to use Ruffle's built-in full screen button (if available in the player)</li>
+                <li>Press ESC key or the exit button to leave full screen mode</li>
+                <li>For best experience, use a modern browser like Chrome, Firefox, or Edge</li>
+            </ul>
+        </div>
+    </div>
+    
+    <footer>
+        <p>Powered by Ruffle - The Flash Player emulator | brain_game_2_6_7_fixed_083909.swf</p>
+    </footer>
+
+    <script>
+        // Configure Ruffle
+        window.RufflePlayer = window.RufflePlayer || {};
+        window.RufflePlayer.config = {
+            "publicPath": "../ruffle-nightly-2025_08_23-web-selfhosted/",
+            "wasmUrl": "../ruffle-nightly-2025_08_23-web-selfhosted/40b0bd4713b713df21w.asm",
+            "allowFullscreen": true,
+            "autoplay": "on"
+        };
+        
+        // Wait for Ruffle to load
+        window.addEventListener("DOMContentLoaded", () => {
+            // Custom full screen button
+            const fullscreenBtn = document.getElementById("fullscreen-btn");
+            const flashContent = document.getElementById("flash-content");
+            
+            fullscreenBtn.addEventListener("click", () => {
+                if (document.documentElement.requestFullscreen) {
+                    flashContent.requestFullscreen().catch(err => {
+                        alert(`Error attempting to enable full-screen mode: ${err.message} (${err.name})`);
+                    });
+                } else if (document.documentElement.webkitRequestFullscreen) {
+                    flashContent.webkitRequestFullscreen();
+                } else if (document.documentElement.msRequestFullscreen) {
+                    flashContent.msRequestFullscreen();
+                }
+            });
+            
+            // Ruffle's built-in full screen button
+            const ruffleFullscreenBtn = document.getElementById("ruffle-fullscreen-btn");
+            
+            ruffleFullscreenBtn.addEventListener("click", () => {
+                // This will trigger the full screen button in the Ruffle player if available
+                const ruffleObject = document.querySelector("ruffle-object, ruffle-embed");
+                if (ruffleObject && ruffleObject.player) {
+                    ruffleObject.player.enterFullScreen();
+                } else {
+                    alert("Ruffle player not fully loaded yet. Please try again in a moment.");
+                }
+            });
+            
+            // Handle full screen change events
+            document.addEventListener("fullscreenchange", handleFullScreenChange);
+            document.addEventListener("webkitfullscreenchange", handleFullScreenChange);
+            document.addEventListener("mozfullscreenchange", handleFullScreenChange);
+            document.addEventListener("MSFullscreenChange", handleFullScreenChange);
+            
+            function handleFullScreenChange() {
+                if (document.fullscreenElement || 
+                    document.webkitFullscreenElement || 
+                    document.mozFullScreenElement ||
+                    document.msFullscreenElement) {
+                    document.body.classList.add("fullscreen");
+                } else {
+                    document.body.classList.remove("fullscreen");
+                }
+            }
+        });
+    </script>
+</body>
+</html>
