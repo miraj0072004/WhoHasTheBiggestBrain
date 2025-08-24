@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Full Screen Flash with Ruffle</title>
+    <script src="https://accounts.google.com/gsi/client"></script>
     <script src="ruffle-nightly-2025_08_23-web-selfhosted/ruffle.js"></script>
     <style>
         * {
@@ -11,7 +12,7 @@
             padding: 0;
             box-sizing: border-box;
         }
-       
+      
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
@@ -22,7 +23,7 @@
             align-items: center;
             padding: 20px;
         }
-       
+      
         .container {
             width: 100%;
             max-width: 1000px;
@@ -32,26 +33,32 @@
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
             backdrop-filter: blur(10px);
             margin-top: 20px;
+            display: none; /* Hidden by default until authenticated */
         }
-       
+      
+        .login-container {
+            text-align: center;
+            margin-top: 20px;
+        }
+      
         header {
             text-align: center;
             margin-bottom: 25px;
         }
-       
+      
         h1 {
             font-size: 2.5rem;
             margin-bottom: 10px;
             text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
         }
-       
+      
         .description {
             font-size: 1.1rem;
             margin-bottom: 20px;
             line-height: 1.6;
             text-align: center;
         }
-       
+      
         .flash-container {
             position: relative;
             width: 100%;
@@ -59,7 +66,7 @@
             display: flex;
             justify-content: center;
         }
-       
+      
         #flash-content {
             width: 800px;
             height: 600px;
@@ -68,14 +75,14 @@
             overflow: hidden;
             box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
         }
-       
+      
         .controls {
             display: flex;
             justify-content: center;
             gap: 15px;
             margin: 20px 0;
         }
-       
+      
         button {
             background: linear-gradient(to bottom, #ffcc00, #ff9900);
             color: #1a1a1a;
@@ -87,46 +94,46 @@
             transition: all 0.3s ease;
             box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
         }
-       
+      
         button:hover {
             transform: translateY(-3px);
             box-shadow: 0 6px 12px rgba(0, 0, 0, 0.4);
             background: linear-gradient(to bottom, #ffd733, #ffad33);
         }
-       
+      
         button:active {
             transform: translateY(1px);
             box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
         }
-       
+      
         .instructions {
             background: rgba(0, 0, 0, 0.4);
             padding: 20px;
             border-radius: 10px;
             margin-top: 20px;
         }
-       
+      
         .instructions h2 {
             margin-bottom: 10px;
             color: #ffcc00;
         }
-       
+      
         .instructions ul {
             margin-left: 20px;
             line-height: 1.6;
         }
-       
+      
         .instructions li {
             margin-bottom: 8px;
         }
-       
+      
         footer {
             margin-top: 30px;
             text-align: center;
             font-size: 0.9rem;
             color: rgba(255, 255, 255, 0.7);
         }
-       
+      
         /* Full screen styles */
         .fullscreen #flash-content {
             width: 100%;
@@ -134,7 +141,7 @@
             border: none;
             border-radius: 0;
         }
-       
+      
         .fullscreen .controls {
             position: fixed;
             bottom: 20px;
@@ -142,7 +149,7 @@
             width: 100%;
             z-index: 100;
         }
-       
+      
         /* Responsive design */
         @media (max-width: 860px) {
             #flash-content {
@@ -150,16 +157,16 @@
                 height: 480px;
             }
         }
-       
+      
         @media (max-width: 600px) {
             h1 {
                 font-size: 2rem;
             }
-           
+          
             #flash-content {
                 height: 360px;
             }
-           
+          
             button {
                 padding: 10px 20px;
             }
@@ -167,12 +174,16 @@
     </style>
 </head>
 <body>
-    <div class="container">
+    <div class="login-container" id="login-container">
+        <h2>Please Log In</h2>
+        <div id="google-signin"></div>
+    </div>
+    <div class="container" id="game-container">
         <header>
             <h1>Brain Game Flash Experience</h1>
             <p class="description">Play this classic Flash game in full screen mode using the Ruffle emulator</p>
         </header>
-       
+      
         <div class="flash-container">
             <div id="flash-content">
                 <object type="application/x-shockwave-flash" data="brain_game_2_6_7_fixed_083909.swf" width="100%" height="100%">
@@ -181,11 +192,13 @@
                 </object>
             </div>
         </div>
-       
+      
         <div class="controls">
-            <button id="fullscreen-btn">Enter Full Screen</button>
-        </div>
-       
+			<button id="fullscreen-btn">Enter Full Screen</button>
+			<input type="number" id="score-input" placeholder="Enter your score" style="padding: 10px; margin: 0 10px;">
+			<button id="save-score-btn">Save Score</button>
+		</div>
+      
         <div class="instructions">
             <h2>How to Use Full Screen</h2>
             <ul>
@@ -195,55 +208,130 @@
             </ul>
         </div>
     </div>
-   
+  
     <footer>
         <p>Powered by Ruffle - The Flash Player emulator | brain_game_2_6_7_fixed_083909.swf</p>
     </footer>
-    <script>
-        // Configure Ruffle
-        window.RufflePlayer = window.RufflePlayer || {};
-        window.RufflePlayer.config = {
-            "publicPath": "ruffle-nightly-2025_08_23-web-selfhosted/",
-            "wasmUrl": "ruffle-nightly-2025_08_23-web-selfhosted/40b0bd4713b713df21w.asm",
-            "allowFullscreen": true,
-            "autoplay": "on"
-        };
-       
-        // Wait for Ruffle to load
-        window.addEventListener("DOMContentLoaded", () => {
-            // Custom full screen button
-            const fullscreenBtn = document.getElementById("fullscreen-btn");
-            const flashContent = document.getElementById("flash-content");
-           
-            fullscreenBtn.addEventListener("click", () => {
-                if (document.documentElement.requestFullscreen) {
-                    flashContent.requestFullscreen().catch(err => {
-                        alert(`Error attempting to enable full-screen mode: ${err.message} (${err.name})`);
-                    });
-                } else if (document.documentElement.webkitRequestFullscreen) {
-                    flashContent.webkitRequestFullscreen();
-                } else if (document.documentElement.msRequestFullscreen) {
-                    flashContent.msRequestFullscreen();
-                }
-            });
-           
-            // Handle full screen change events
-            document.addEventListener("fullscreenchange", handleFullScreenChange);
-            document.addEventListener("webkitfullscreenchange", handleFullScreenChange);
-            document.addEventListener("mozfullscreenchange", handleFullScreenChange);
-            document.addEventListener("MSFullscreenChange", handleFullScreenChange);
-           
-            function handleFullScreenChange() {
-                if (document.fullscreenElement ||
-                    document.webkitFullscreenElement ||
-                    document.mozFullScreenElement ||
-                    document.msFullscreenElement) {
-                    document.body.classList.add("fullscreen");
-                } else {
-                    document.body.classList.remove("fullscreen");
-                }
+<script>
+    // Configure Ruffle
+    window.RufflePlayer = window.RufflePlayer || {};
+    window.RufflePlayer.config = {
+        "publicPath": "ruffle-nightly-2025_08_23-web-selfhosted/",
+        "wasmUrl": "ruffle-nightly-2025_08_23-web-selfhosted/40b0bd4713b713df21w.asm",
+        "allowFullscreen": true,
+        "autoplay": "on"
+    };
+
+    function handleCredentialResponse(response) {
+        const idToken = response.credential;
+        fetch('https://brain-game-backend-wr2q.onrender.com/api/auth/google', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ idToken })
+        })
+        .then(res => res.json())
+        .then(data => {
+            localStorage.setItem('user', JSON.stringify(data.user)); // Store user object
+            localStorage.setItem('isAuthenticated', 'true');
+            alert('Logged in as ' + data.user.name);
+            document.getElementById('login-container').style.display = 'none';
+            document.getElementById('game-container').style.display = 'block';
+        })
+        .catch(error => console.error('Login failed:', error));
+    }
+
+    window.onload = function () {
+        const isAuthenticated = localStorage.getItem('isAuthenticated') === 'true';
+        const loginContainer = document.getElementById('login-container');
+        const gameContainer = document.getElementById('game-container');
+        const user = JSON.parse(localStorage.getItem('user'));
+
+        if (!isAuthenticated || !user) {
+            gameContainer.style.display = 'none';
+            loginContainer.style.display = 'block';
+        } else {
+            gameContainer.style.display = 'block';
+            loginContainer.style.display = 'none';
+        }
+
+        google.accounts.id.initialize({
+            client_id: '72133130644-vsqdgs7oh6rmbsofqe88phigr1dmbo0g.apps.googleusercontent.com',
+            callback: handleCredentialResponse
+        });
+        google.accounts.id.renderButton(
+            document.getElementById('google-signin'),
+            { theme: 'outline', size: 'large' }
+        );
+
+        // Fullscreen code
+        const fullscreenBtn = document.getElementById("fullscreen-btn");
+        const flashContent = document.getElementById("flash-content");
+
+        fullscreenBtn.addEventListener("click", () => {
+            if (document.documentElement.requestFullscreen) {
+                flashContent.requestFullscreen().catch(err => {
+                    alert(`Error: ${err.message} (${err.name})`);
+                });
+            } else if (document.documentElement.webkitRequestFullscreen) {
+                flashContent.webkitRequestFullscreen();
+            } else if (document.documentElement.msRequestFullscreen) {
+                flashContent.msRequestFullscreen();
             }
         });
-    </script>
+
+        document.addEventListener("fullscreenchange", handleFullScreenChange);
+        document.addEventListener("webkitfullscreenchange", handleFullScreenChange);
+        document.addEventListener("mozfullscreenchange", handleFullScreenChange);
+        document.addEventListener("MSFullscreenChange", handleFullScreenChange);
+
+        function handleFullScreenChange() {
+            if (document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement) {
+                document.body.classList.add("fullscreen");
+            } else {
+                document.body.classList.remove("fullscreen");
+            }
+        }
+
+        // Score sending
+        const saveScoreBtn = document.getElementById('save-score-btn');
+        const scoreInput = document.getElementById('score-input');
+        saveScoreBtn.addEventListener('click', () => {
+            const score = scoreInput.value;
+            if (score) {
+                sendScore(score);
+            } else {
+                alert('Enter a score first.');
+            }
+        });
+
+        // Logout functionality
+        const logoutBtn = document.createElement('button');
+        logoutBtn.textContent = 'Logout';
+        logoutBtn.style = 'margin: 10px 0; padding: 10px 20px;';
+        logoutBtn.addEventListener('click', () => {
+            localStorage.removeItem('isAuthenticated');
+            localStorage.removeItem('user');
+            location.reload();
+        });
+        document.querySelector('.controls').appendChild(logoutBtn);
+    };
+
+    function sendScore(score) {
+        const user = JSON.parse(localStorage.getItem('user'));
+        if (user && user.id) { // Check if user.id exists
+            fetch('https://brain-game-backend-wr2q.onrender.com/api/score', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ userId: user.id, score: parseInt(score) })
+            })
+            .then(res => res.json())
+            .then(data => alert('Score saved!'))
+            .catch(error => console.error('Score save failed:', error));
+        } else {
+            alert('Please log in to save scores.');
+        }
+    }
+</script>
+
 </body>
 </html>
